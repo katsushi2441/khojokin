@@ -66,7 +66,8 @@ def meta(k: str) -> str:
 
 def _split(v: str) -> list[str]:
     """jGrants の複数値は「A / B / C」の形で入っている。"""
-    return [x.strip() for x in re.split(r"[/、,]", v or "") if x.strip()]
+    # 括弧の中の「、」では切らない（「災害（自然災害、感染症等）支援がほしい」が2つに割れていた・2026-12-05）
+    return [x.strip() for x in re.split(r"[/、,](?![^（(]*[）)])", v or "") if x.strip()]
 
 
 def areas() -> list[str]:

@@ -38,6 +38,20 @@ python3 scripts/fetch_jgrants.py --all        # 受付終了も含める
 日次更新は `scripts/khojokin_jobs.py` の `update_hojokin_job()`（kdeck から呼ぶ）。
 **取り込みに失敗したら古いDBを残します。** 落ちた日に画面が空になるほうが困るためです。
 
+## AI に読ませる窓口（MCP）
+
+Claude Code・Claude Desktop・Codex などの AI から、取り込んだ補助金のデータベースを読めます。`khojokin_mcp.py` は `app/main.py` の `search()` をそのまま使うので、絞り込みは画面と同じ条件一致です。データベースを読み取り専用で開くだけで、Jグランツの API を呼ぶ口・取り込む口・書き換える口はありません。結果には出典と加工した旨の定型文を必ず付けます（規約 第5条1）。呼び出しは `outputs/mcp_log.jsonl` に残ります。
+
+- `hojo_search` … 地域・業種・従業員数・やりたいことから、いま応募できる補助金（地元のものを先に・締切の近い順）
+- `hojo_detail` … 1件のくわしい中身と公式ページ
+- `hojo_options` … 選べる地域・業種・やりたいことと、取り込んだ日時
+
+```
+claude mcp add khojokin -- /path/to/khojokin/.venv/bin/python /path/to/khojokin/khojokin_mcp.py
+```
+
+使い方の例：「愛知県・製造業・従業員25人で、設備を入れたい会社が今から出せる補助金を、締切の近い順に表にして」
+
 ## 画面
 
 | URL | 何 |

@@ -4,7 +4,7 @@
 **補助率・上限額・締切・公式ページ**が出ます。
 
 ```bash
-.venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 18360
+.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000   # 番号は空いているものに
 ```
 
 ## どこから取っているか

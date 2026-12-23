@@ -1,11 +1,11 @@
 <?php
-// Kurage 補助金ナビ (khojokin) — kurage.exbridge.jp 上の公開入口。自宅サーバー :18360 への透過プロキシ。
+// Kurage 補助金ナビ (khojokin) — kurage.exbridge.jp 上の公開入口。検索アプリ（uvicorn）への透過プロキシ。
 // UI は相対パスなので /khojokin.php/ (末尾スラッシュ) を起点に PATH_INFO で中継する。
 // バックエンド URL は同ディレクトリの khojokin_config.php で定義（リポジトリには含めない）:
-//   <?php define('KHOJOKIN_BACKEND', 'http://あなたのサーバー:18360');
+//   <?php define('KHOJOKIN_BACKEND', 'http://あなたのサーバー:8000');
 $__cfg = __DIR__ . '/khojokin_config.php';
 if (is_file($__cfg)) { require_once $__cfg; }
-$BACKEND = defined('KHOJOKIN_BACKEND') ? KHOJOKIN_BACKEND : 'http://127.0.0.1:18360';
+$BACKEND = defined('KHOJOKIN_BACKEND') ? KHOJOKIN_BACKEND : 'http://127.0.0.1:8000';
 
 if (!isset($_SERVER['PATH_INFO']) || $_SERVER['PATH_INFO'] === '') {
     if (substr($_SERVER['REQUEST_URI'], -1) !== '/' && strpos($_SERVER['REQUEST_URI'], '?') === false) {
@@ -45,9 +45,13 @@ foreach (explode("\r\n", substr($res, 0, $hsize)) as $h) {
 }
 $body = substr($res, $hsize);
 if (stripos($ctype, 'text/html') !== false) {
-    $tag = '<script>(function(){var s=document.createElement("script");s.src="https://kurage.exbridge.jp/simpletrack.php?url="+encodeURIComponent(location.href)+"&ref="+encodeURIComponent(document.referrer);document.head.appendChild(s)})();</script>';
-    // 再販パートナー募集の枠（中身は kurage_web/partner-bar.js。kurage.exbridge.jp 以外では何も出さない）
-    $tag .= '<script src="https://kurage.exbridge.jp/partner-bar.js" defer></script>';
+    // 当社のアクセス計測は当社の公開先でだけ読む（配布版を置いたサイトからは当社へ通信しない）。
+    // 検索の条件（? 以降）は送らない。
+    $tag = (($_SERVER['HTTP_HOST'] ?? '') === 'kurage.exbridge.jp')
+        ? '<script>(function(){var s=document.createElement("script");s.src="https://kurage.exbridge.jp/simpletrack.php?url="+encodeURIComponent(location.origin+location.pathname)+"&ref="+encodeURIComponent((document.referrer||"").split("?")[0]);s.async=true;document.head.appendChild(s)})();</script>'
+        : '';
+    // 再販パートナー募集の枠（中身は kurage_web/partner-bar.js）。これも当社の公開先でだけ読む
+    if (($_SERVER['HTTP_HOST'] ?? '') === 'kurage.exbridge.jp') $tag .= '<script src="https://kurage.exbridge.jp/partner-bar.js" defer></script>';
     $body = str_replace('</head>', $tag . '</head>', $body);
 }
 echo $body;

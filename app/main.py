@@ -1,6 +1,6 @@
 """Kurage 補助金ナビ（khojokin）— 会社の条件 → 今日出せる補助金＋補助率・上限・締切・公式リンク。
 
-  .venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 18360
+  .venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000
 
 - データは jGrants の公開APIから取り込んだ手元の SQLite（data/hojokin.sqlite）。
   **画面からAPIを叩かない。** 規約が大量アクセスを禁じ、本機能はベータ版で予告なく止まるため。
@@ -26,7 +26,7 @@ from fastapi.templating import Jinja2Templates
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 DB = os.environ.get("KHOJO_DB", os.path.join(ROOT, "data", "hojokin.sqlite"))
-PUBLIC_BASE = os.environ.get("KHOJO_PUBLIC_BASE", "http://127.0.0.1:18360/").rstrip("/") + "/"
+PUBLIC_BASE = os.environ.get("KHOJO_PUBLIC_BASE", "http://127.0.0.1:8000/").rstrip("/") + "/"
 SITE = "Kurage 補助金ナビ"
 VERSION = "0.1.0"
 
